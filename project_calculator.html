@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>工程專案數據計算器</title>
+    <style>
+        /* 基本樣式與響應式設計 (RWD) */
+        body {
+            font-family: 'Helvetica Neue', Arial, sans-serif;
+            background-color: #f4f7f9;
+            margin: 0;
+            padding: 20px 10px;
+            color: #333;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background-color: #ffffff;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.1);
+        }
+        h1 {
+            color: #004d99;
+            border-bottom: 3px solid #ffcc00;
+            padding-bottom: 10px;
+            margin-bottom: 25px;
+            text-align: center;
+            font-size: 1.8em;
+        }
+        h2 {
+            color: #2c3e50;
+            margin-top: 30px;
+            border-left: 5px solid #004d99;
+            padding-left: 10px;
+            font-size: 1.4em;
+        }
+
+        /* 輸入欄位樣式 */
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            margin-bottom: 15px;
+        }
+        .input-group label {
+            font-weight: bold;
+            margin-bottom: 5px;
+            color: #555;
+            font-size: 0.95em;
+        }
+        .input-group input[type="number"], .input-group input[type="text"] {
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            font-size: 1em;
+            transition: border-color 0.3s;
+        }
+        .input-group input:focus {
+            border-color: #004d99;
+            outline: none;
+        }
+
+        /* 結果顯示樣式 */
+        .result-box {
+            background-color: #e6f0ff;
+            border: 1px solid #004d99;
+            padding: 15px;
+            margin-top: 20px;
+            border-radius: 8px;
+        }
+        .result-box p {
+            margin: 5px 0;
+            font-size: 1.1em;
+            font-weight: bold;
+        }
+        .result-value {
+            color: #d35400;
+            font-size: 1.2em;
+            margin-left: 10px;
+        }
+
+        /* 網格佈局 (手機上會自動堆疊) */
+        .grid-3 {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+        }
+
+        /* 清潔費提醒 */
+        .note {
+            font-size: 0.8em;
+            color: #7f8c8d;
+            margin-top: -10px;
+            margin-bottom: 15px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1><span id="displayProjectTitle">桃園檢察官宿舍</span> - 數據輸入與計算</h1>
+        
+        <div class="input-group">
+            <label for="projectTitle">專案名稱：</label>
+            <input type="text" id="projectTitle" value="桃園檢察官宿舍" oninput="updateTitle()">
+        </div>
+
+        <form oninput="calculateProjectData()">
+            
+            <h2>一、對業主請款（本期）</h2>
+            <div class="grid-3">
+                <div class="input-group">
+                    <label for="upperPaymentAmount">上期請款金額 ($)：</label>
+                    <input type="number" id="upperPaymentAmount" value="304906">
+                </div>
+                <div class="input-group">
+                    <label for="currentBillingAmount">本期請款總金額 ($)：</label>
+                    <input type="number" id="currentBillingAmount" value="1101478">
+                </div>
+                <div class="input-group">
+                    <label for="cleansingFee">扣除清潔費 ($)：</label>
+                    <input type="number" id="cleansingFee" value="3066">
+                </div>
+            </div>
+
+            <div class="result-box">
+                <p>實際應付金額 (本期)：<span id="actualPaymentOutput" class="result-value">$0</span></p>
+                <p class="note">（本期請款總金額 - 扣除清潔費）</p>
+            </div>
+
+            <h2>二、進貨量與損耗</h2>
+            <div class="grid-3">
+                <div class="input-group">
+                    <label for="totalInventoryRolls">總進貨量 (捲)：</label>
+                    <input type="number" id="totalInventoryRolls" value="90">
+                </div>
+                <div class="input-group">
+                    <label for="unusedRolls">未使用/損耗量 (捲)：</label>
+                    <input type="number" id="unusedRolls" value="12">
+                </div>
+            </div>
+            <div class="result-box">
+                <p>實際使用量 (捲)：<span id="usedRollsOutput" class="result-value">0</span> 捲</p>
+                <p>折算總面積 (m² @ 50m²/捲)：<span id="totalAreaOutput" class="result-value">0</span> m²</p>
+            </div>
+
+            <h3>面積分佈與損耗計算</h3>
+            <div class="grid-3">
+                <div class="input-group">
+                    <label for="flatArea">平面面積 (m²)：</label>
+                    <input type="number" id="flatArea" value="3382.36">
+                </div>
+                <div class="input-group">
+                    <label for="wallArea">上牆面積 (m²)：</label>
+                    <input type="number" id="wallArea" value="392.62">
+                </div>
+            </div>
+
+            <div class="result-box">
+                <p>損耗面積 (非施工面積)：<span id="lossAreaOutput" class="result-value">0</span> m²</p>
+                <p>總損耗率 (上牆 + 損耗)：<span id="totalLossPercentageOutput" class="result-value">0%</span></p>
+                <p class="note">（總損耗率 = (上牆面積 + 損耗面積) / 總面積）</p>
+            </div>
+
+            <h2>三、小恩請款與材料使用</h2>
+            <div class="grid-3">
+                <div class="input-group">
+                    <label for="subconUpperAmount">小恩上期請款金額 ($)：</label>
+                    <input type="number" id="subconUpperAmount" value="46198">
+                </div>
+                <div class="input-group">
+                    <label for="subconCurrentQuantity">小恩本期請款數量 (m²)：</label>
+                    <input type="number" id="subconCurrentQuantity" value="2649.06">
+                </div>
+            </div>
+            
+            <div class="input-group">
+                <label for="materialUsage">材料使用 (膠帶, 膠水等) - 備註欄位：</label>
+                <input type="text" id="materialUsage" value="膠帶 120 捲、膠水 5 桶">
+            </div>
+
+        </form>
+    </div>
+
+    <script>
+        // 核心計算邏輯
+        function calculateProjectData() {
+            // --- 讀取輸入值 (確保空值或無效值視為 0) ---
+            const getValue = (id) => parseFloat(document.getElementById(id).value) || 0;
+
+            // Section I Inputs
+            const curr_amt = getValue('currentBillingAmount');
+            const clean_fee = getValue('cleansingFee');
+
+            // Section II Inputs
+            const total_rolls = getValue('totalInventoryRolls');
+            const unused_rolls = getValue('unusedRolls');
+            const flat_area = getValue('flatArea');
+            const wall_area = getValue('wallArea');
+
+            // --- 計算 Section I ---
+            const actual_payment = curr_amt - clean_fee;
+            document.getElementById('actualPaymentOutput').textContent = `$${actual_payment.toFixed(0).replace(/\B(?=(\d{3})+(?!\d))/g, ',')}`; // 加上千分位符號
+
+            // --- 計算 Section II ---
+            
+            // 1. 實際使用量與總面積
+            const used_rolls = total_rolls - unused_rolls;
+            const total_area = used_rolls * 50; // 假設每捲 50 m² (基於您提供的原始數據 78*50=3900)
+            
+            document.getElementById('usedRollsOutput').textContent = used_rolls.toFixed(0);
+            document.getElementById('totalAreaOutput').textContent = total_area.toFixed(2);
+            
+            // 2. 損耗面積 (使用總面積減去實際施工面積)
+            const loss_area = total_area - flat_area - wall_area;
+            document.getElementById('lossAreaOutput').textContent = loss_area.toFixed(2);
+
+            // 3. 總損耗率 (上牆面積 + 損耗面積 佔 總面積的比例)
+            let total_loss_percentage = 0;
+            if (total_area > 0) {
+                total_loss_percentage = ((wall_area + loss_area) / total_area) * 100;
+            }
+            document.getElementById('totalLossPercentageOutput').textContent = `${total_loss_percentage.toFixed(2)}%`;
+        }
+        
+        // 更新專案名稱
+        function updateTitle() {
+            const titleInput = document.getElementById('projectTitle').value;
+            document.getElementById('displayProjectTitle').textContent = titleInput;
+        }
+
+        // 頁面加載時執行一次計算，以顯示初始值
+        window.onload = function() {
+            updateTitle();
+            calculateProjectData();
+        };
+    </script>
+</body>
+</html>
